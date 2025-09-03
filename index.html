@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Farsi Vocabulary Challenge - Chapter 24_Lesson 1</title>
+<style>
+  body {
+    font-family: "Times New Roman", serif;
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 10px;
+  }
+  h1, h2, #vocab-word, #context-section {
+    text-align: center;
+  }
+  h1 {
+    font-weight: bold;
+    font-size: 2.2rem;
+    margin-bottom: 0;
+  }
+  h2 {
+    font-weight: normal;
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+  #vocab-word {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  #answers {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  .answer-box {
+    color: white;
+    font-family: "Times New Roman", serif;
+    font-size: 1.3rem;
+    padding: 15px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .color-blue {
+    background-color: #2196f3;
+  }
+  .color-orange {
+    background-color: #ff9800;
+  }
+  .color-purple {
+    background-color: #9c27b0;
+  }
+  .answer-box .feedback {
+    margin-left: 15px;
+    font-size: 1.5rem;
+  }
+  #context-section {
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+  #reveal-btn {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 7px 15px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  #farsi-context {
+    /* FIX: start blurred so Reveal Context can un-blur it */
+    filter: blur(6px);
+    font-size: 1.1rem;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    user-select: none;
+    min-height: 55px;
+    margin: 0 auto;
+    max-width: 600px;
+  }
+  #farsi-context.context-clear {
+    filter: none;
+    user-select: text;
+  }
+  #english-context {
+    margin-top: 10px;
+    font-style: italic;
+    color: #555;
+    min-height: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  audio {
+    width: 100%;
+    margin-top: 10px;
+    outline: none;
+  }
+  #navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  button {
+    font-family: "Times New Roman", serif;
+    font-size: 1rem;
+    padding: 10px 18px;
+    cursor: pointer;
+    background-color: #2196f3;
+    border: none;
+    border-radius: 6px;
+    color: white;
+  }
+  button:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #progress-text {
+    font-size: 1rem;
+  }
+  @media (max-width: 480px) {
+    body {
+      margin: 10px;
+    }
+    .answer-box {
+      font-size: 1rem;
+      padding: 12px 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Farsi Vocabulary Challenge</h1>
+<h2>Chapter 24_Lesson 1</h2>
+
+<div id="vocab-word">Loading...</div>
+
+<div id="answers"></div>
+
+<div id="context-section">
+  <button id="reveal-btn">Reveal Context</button>
+  <div id="farsi-context">...</div>
+  <div id="english-context"></div>
+  <audio id="audio-player" controls preload="none">
+    <source src="" type="audio/wav" />
+    Your browser does not support the audio element.
+  </audio>
+</div>
+
+<div id="navigation">
+  <button id="back-btn">Back</button>
+  <div id="progress-text"></div>
+  <button id="next-btn">Next</button>
+</div>
+
+<script>
+  const totalWords = 30;
+  let currentIndex = 0;
+
+const vocabData = [
+  {
+    word: "آهنگساز",
+    correct: "composer",
+    distractors: ["singer", "instrumentalist"],
+    farsiContext: "این آهنگساز مشهور پس از سال‌ها تجربه در موسیقی کلاسیک، توانست با خلق قطعات بی‌نظیر برای ارکستر سمفونیک، نام خود را در تاریخ موسیقی ایران ثبت کند",
+    englishContext: "This famous composer, after years of experience in classical music, managed to create exceptional pieces for the symphony orchestra and etched his name in the history of Iranian music.",
+    audio: "01.wav"
+  },
+  {
+    word: "اِبداع کَردَن",
+    correct: "to invent, to innovate",
+    distractors: ["to collect", "to compose"],
+    farsiContext: "او توانست با اِبداع کَردَن یک دستگاه جدید برای کاهش آلودگی هوا، مشکلات زیست‌محیطی شهر را تا حد زیادی کاهش دهد و توجه محققان بین‌المللی را به خود جلب کند",
+    englishContext: "He managed to invent a new device to reduce air pollution, significantly improving the city's environmental problems and attracting international researchers' attention.",
+    audio: "02.wav"
+  },
+  {
+    word: "اَخذ کَردَن",
+    correct: "to collect",
+    distractors: ["to mention", "to point out"],
+    farsiContext: "دولت با هدف تأمین بودجه طرح‌های عمرانی، مالیات را از شرکت‌های بزرگ و متوسط به دقت اَخذ می‌کند",
+    englishContext: "The government carefully collects taxes from large and medium companies to fund construction projects.",
+    audio: "03.wav"
+  },
+  {
+    word: "اَدَبی",
+    correct: "literary",
+    distractors: ["critical", "artistic"],
+    farsiContext: "این مجله با تحلیل آثار اَدَبی معاصر و بررسی سبک نویسندگان بزرگ، به دانشجویان ادبیات کمک می‌کند تا با نظریه‌ها و تکنیک‌های نوین داستان‌نویسی آشنا شوند",
+    englishContext: "This magazine, by analyzing contemporary literary works and reviewing great authors' styles, helps literature students become familiar with modern storytelling theories and techniques.",
+    audio: "04.wav"
+  },
+  {
+    word: "اِنتِقاد",
+    correct: "criticism",
+    distractors: ["revenge", "argument"],
+    farsiContext: "استاد دانشگاه با اِنتِقاد دقیق و سازنده خود نسبت به مقاله دانشجو، نکات مهمی را برای بهبود پژوهش و تقویت محتوای مقاله به او ارائه کرد",
+    englishContext: "The university professor, with precise and constructive criticism of the student's paper, provided important points to improve research and strengthen the content.",
+    audio: "05.wav"
+  },
+  {
+    word: "پِی گِرِفتَن",
+    correct: "to follow up",
+    distractors: ["to start", "to complete"],
+    farsiContext: "معلم پس از چندین جلسه با دانش‌آموزان، و پی گرفتن روند پیشرفت تحصیلی آنها، با والدین آنها تماس گرفت و نمرات و وضعیت تحصیلی فرزاندشان را به آنها اطلاع داد",
+    englishContext: "After several sessions with students and following up on their academic progress, the teacher contacted the parents to inform them about their children's grades and academic status.",
+    audio: "06.wav"
+  },
+  {
+    word: "تَاثیرگُذار",
+    correct: "influential",
+    distractors: ["impacted", "efficiency"],
+    farsiContext: "این رمان که درباره تحولات اجتماعی در دهه اخیر نوشته شده، یک اثر تَاثیرگُذار بر نسل جوان بوده و بسیاری از خوانندگان را وارد یک تفکر عمیق درباره جامعه و ارزش‌های آن کرده است",
+    englishContext: "This novel, written about social changes in the last decade, has been influential on the younger generation, leading many readers into deep reflection on society and its values.",
+    audio: "07.wav"
+  },
+  {
+    word: "تَرکیب",
+    correct: "combination",
+    distractors: ["including", "compiled"],
+    farsiContext: "نقاشی او تَرکیب پیچیده‌ای از رنگ‌های گرم و سرد و خطوط شکسته است که باعث ایجاد تصاویر هنری و منحصر به فرد در آثارش شده است",
+    englishContext: "His painting is a complex combination of warm and cold colors and broken lines, creating unique and artistic images in his works.",
+    audio: "08.wav"
+  },
+  {
+    word: "چَشم اَز جَهان فُرو بَستَن",
+    correct: "to pass away",
+    distractors: ["to be born", "to retire"],
+    farsiContext: "پدربزرگم که همیشه با مهربانی و صبر خود خانواده را هدایت می‌کرد، هفته گذشته پس از یک بیماری طولانی چَشم اَز جَهان فُرو بَست و همه ما بسیار ناراحت شدیم",
+    englishContext: "My grandfather, who always guided the family with kindness and patience, passed away last week after a long illness, and we were all very sad.",
+    audio: "09.wav"
+  },
+  {
+    word: "خوانَنده",
+    correct: "singer, reader",
+    distractors: ["composer", "instrumentalist"],
+    farsiContext: "خوانَنده این کنسرت با صدای گرم و مهارت بالا در تلفظ کلمات، موفق شد توجه همه حضار را جلب کرده و تجربه‌ای بی‌نظیر از موسیقی زنده ارائه دهد",
+    englishContext: "The singer of this concert, with a warm voice and high pronunciation skill, managed to captivate the audience and provide an exceptional live music experience.",
+    audio: "10.wav"
+  },
+  {
+    word: "داستان",
+    correct: "story, fiction",
+    distractors: ["poem", "history"],
+    farsiContext: "داستان کوتاه او درباره یک سفر ماجراجویانه در کوه‌های دورافتاده، با جزئیات دقیق و شخصیت‌های جذاب، خواننده را تا پایان با هیجان همراهی می‌کند",
+    englishContext: "His short story about an adventurous journey in remote mountains, with precise details and attractive characters, keeps the reader engaged until the end.",
+    audio: "11.wav"
+  },
+  {
+    word: "داستان نِویسی",
+    correct: "story writing",
+    distractors: ["essay writing", "poetry writing"],
+    farsiContext: "دانش‌آموزان کلاس با تمرین داستان نِویسی، مهارت خود را در خلق شخصیت‌ها، دیالوگ‌ها و روایت داستان‌های خلاقانه تقویت کردند و هرکدام اثر خود را به نمایش گذاشتند",
+    englishContext: "The students, by practicing story writing, strengthened their skills in creating characters, dialogues, and storytelling, each presenting their own work.",
+    audio: "12.wav"
+  },
+  {
+    word: "دَرون",
+    correct: "inside, in, interior",
+    distractors: ["outside", "surface"],
+    farsiContext: "احساسات واقعی او همیشه در دَرون قلبش پنهان می‌ماند، اما با دیدن مشکلات دوستانش، گاهی مجبور می‌شود احساسات خود را ابراز کند",
+    englishContext: "His true feelings are always hidden inside his heart, but seeing his friends' problems sometimes forces him to express his emotions.",
+    audio: "13.wav"
+  },
+  {
+    word: "رُمان‌نِویس",
+    correct: "novelist",
+    distractors: ["poet", "storyteller"],
+    farsiContext: "رُمان‌نِویس مشهور ایرانی با نوشتن مجموعه‌ای از رمان‌های تاریخی و اجتماعی، توانست نسل‌های مختلف را با روایت‌های جذاب خود سرگرم و آگاه کند",
+    englishContext: "The famous Iranian novelist, by writing a series of historical and social novels, managed to entertain and educate different generations with engaging narratives.",
+    audio: "14.wav"
+  },
+  {
+    word: "زیرزَمینی",
+    correct: "underground",
+    distractors: ["aboveground", "hidden"],
+    farsiContext: "این کافه که در یک مسیر زیرزَمینی واقع شده، علاوه بر فضای رازآلود و خاص خود، برنامه‌های هنری متنوعی را نیز برای علاقه‌مندان موسیقی و هنر برگزار می‌کند",
+    englishContext: "This cafe, located in an underground passage, in addition to its mysterious and unique atmosphere, hosts various artistic programs for music and art enthusiasts.",
+    audio: "15.wav"
+  },
+  {
+    word: "ساز",
+    correct: "musical instrument",
+    distractors: ["voice", "constructive"],
+    farsiContext: "او از سن کم به نواختن ساز علاقه داشت و با شرکت در کلاس‌های مختلف موسیقی، توانست به تدریج مهارت خود را به سطح حرفه‌ای برساند و در کنسرت‌های محلی اجرا کند",
+    englishContext: "He was interested in playing musical instruments from a young age, and by attending different music classes, gradually reached a professional level and performed in local concerts.",
+    audio: "16.wav"
+  },
+  {
+    word: "سانسور",
+    correct: "censorship",
+    distractors: ["editing", "review"],
+    farsiContext: "برخی فیلم‌ها به دلیل سانسور مجبور شدند دیالوگ‌ها و صحنه‌های حساس خود را تغییر دهند، اما کارگردان این فیلم با هوشمندی پیام اصلی اثر را حفظ کرد و موفق شد توجه مخاطبان را جلب کند",
+    englishContext: "Some films, due to censorship, had to change sensitive dialogues and scenes, but the director cleverly preserved the main message and attracted the audience's attention.",
+    audio: "17.wav"
+  },
+  {
+    word: "سَبک",
+    correct: "genre",
+    distractors: ["theme", "light"],
+    farsiContext: "این فیلم در سَبک علمی-تخیلی ساخته شده و با استفاده از جلوه‌های ویژه و داستان پیچیده، تجربه‌ای متفاوت و جذاب برای مخاطبان فراهم کرده است",
+    englishContext: "This film, made in the science-fiction genre, with special effects and a complex story, provided a different and attractive experience for the audience.",
+    audio: "18.wav"
+  },
+  {
+    word: "شَخصیَّت",
+    correct: "personality",
+    distractors: ["characteristic", "reputatable"],
+    farsiContext: "شَخصیَّت او به دلیل مهربانی، صبر و اخلاق حرفه‌ای‌اش، مورد احترام همکاران و دوستانش قرار گرفته و الگویی برای نسل جوان شده است",
+    englishContext: "His personality, due to kindness, patience, and professional ethics, has earned the respect of colleagues and friends and become a role model for the younger generation.",
+    audio: "19.wav"
+  },
+  {
+    word: "شِنَوَندِه / شِنَوَندِگان",
+    correct: "listener(s)",
+    distractors: ["reader(s)", "to listen"],
+    farsiContext: "شِنَوَندِگان برنامه رادیویی که با موسیقی زنده و تحلیل اخبار همراه بود، پس از پایان برنامه از کیفیت اجرا و اطلاعات ارائه‌شده رضایت کامل داشتند",
+    englishContext: "The listeners of the radio program, which included live music and news analysis, were fully satisfied with the performance and information provided after the program ended.",
+    audio: "20.wav"
+  },
+  {
+    word: "صِدا وَ سیما",
+    correct: "Iranian State TV & Radio",
+    distractors: ["news agency", "radio station"],
+    farsiContext: "اخبار جدید از صِدا وَ سیما پخش شد و خانواده‌ها با دقت به گزارش‌ها گوش دادند تا از آخرین تحولات داخلی و خارجی مطلع شوند",
+    englishContext: "The latest news was broadcast from Iranian State TV & Radio, and families listened carefully to the reports to stay informed about domestic and international developments.",
+    audio: "21.wav"
+  },
+  {
+    word: "صُدور",
+    correct: "issuance",
+    distractors: ["approval", "application"],
+    farsiContext: "صُدور پاسپورت جدید با بررسی مدارک و احراز هویت افراد تنها پس از چند روز انجام می‌شود و متقاضیان می‌توانند از خدمات الکترونیکی نیز استفاده کنند",
+    englishContext: "The issuance of a new passport, after document review and identity verification, is done within a few days, and applicants can also use electronic services.",
+    audio: "22.wav"
+  },
+  {
+    word: "فِکر/ اَفکار",
+    correct: "thought(s), idea(s)",
+    distractors: ["plan(s)", "deeds"],
+    farsiContext: "او نظرات نوآورانه‌ای برای حل مشکلات شهری دارد و با مشاوره کارشناسان، سعی می‌کند آنها را به برنامه‌های عملی تبدیل کند",
+    englishContext: "He has innovative ideas to solve urban problems and, with expert consultation, tries to turn them into practical programs.",
+    audio: "23.wav"
+  },
+  {
+    word: "مُجَوِّز",
+    correct: "permit",
+    distractors: ["ratification", "certification"],
+    farsiContext: "برای برگزاری کنسرت و برنامه‌های فرهنگی، دریافت مُجَوِّز از وزارت فرهنگ و ارشاد اسلامی ضروری است و همه مراحل قانونی باید رعایت شود",
+    englishContext: "To hold concerts and cultural programs, obtaining a permit from the Ministry of Culture and Islamic Guidance is essential, and all legal procedures must be followed.",
+    audio: "24.wav"
+  },
+  {
+    word: "مَخفیانِه",
+    correct: "secretly",
+    distractors: ["openly", "publicly"],
+    farsiContext: "او مَخفیانِه هدیه‌ای برای دوست خود آماده کرد و در شب تولد، با سورپرایز کردن او، باعث شادی فراوان او شد",
+    englishContext: "He secretly prepared a gift for his friend and surprised him on his birthday, bringing him great joy.",
+    audio: "25.wav"
+  },
+  {
+    word: "مُعاصِر",
+    correct: "contemporary",
+    distractors: ["evening", "antique"],
+    farsiContext: "این نمایشگاه آثار نقاشان مُعاصِر ایرانی را به نمایش گذاشته و بازدیدکنندگان می‌توانند سبک‌ها و تکنیک‌های نوین هنری را مشاهده کنند",
+    englishContext: "This exhibition displays the works of contemporary Iranian painters, and visitors can observe modern artistic styles and techniques.",
+    audio: "26.wav"
+  },
+  {
+    word: "نَوازَندِه / نَوازَندِگان",
+    correct: "instrumentalist(s)",
+    distractors: ["singer(s)", "composer(s)"],
+    farsiContext: "نَوازَندِگان ارکستر قبل از شروع کنسرت، ساعت‌ها تمرین کردند تا هماهنگی کامل بین سازها ایجاد شود و اجرای زنده بی‌نقص باشد",
+    englishContext: "The orchestra instrumentalists practiced for hours before the concert to create complete coordination among instruments and ensure a flawless live performance.",
+    audio: "27.wav"
+  },
+  {
+    word: "نِویسَندِه / نِویسَندِگان",
+    correct: "author(s), writer(s)",
+    distractors: ["poet(s)", "novelist(s)"],
+    farsiContext: "نِویسَندِگان جوان ایرانی آثار خود را در جشنواره بین‌المللی ارائه کردند و با نقد و تحلیل استادان، تجربه ارزشمندی کسب کردند",
+    englishContext: "Young Iranian authors presented their works at an international festival and, through critique and analysis by professors, gained valuable experience.",
+    audio: "28.wav"
+  },
+  {
+    word: "وِزارَتِ فَرهَنگ وَ اِرشادِ اِسلامی",
+    correct: "Ministry of Culture and Islamic Guidance",
+    distractors: ["Ministry of Education", "Cultural Center"],
+    farsiContext: "وِزارَتِ فَرهَنگ وَ اِرشادِ اِسلامی با حمایت از نمایشگاه‌های هنری و برنامه‌های فرهنگی، تلاش می‌کند زمینه رشد و ارتقای هنر در جامعه را فراهم کند",
+    englishContext: "The Ministry of Culture and Islamic Guidance, by supporting art exhibitions and cultural programs, strives to create conditions for the growth and promotion of art in society.",
+    audio: "29.wav"
+  },
+  {
+    word: "هُنرمند",
+    correct: "artist",
+    distractors: ["painter", "sculptor"],
+    farsiContext: "هُنرَمَند با مهارت و خلاقیت خود توانست تابلویی زیبا خلق کند که بازدیدکنندگان را مجذوب رنگ‌ها و جزئیات پیچیده اثر کرد",
+    englishContext: "The artist, with his skill and creativity, managed to create a beautiful painting that captivated visitors with its colors and intricate details.",
+    audio: "30.wav"
+  }
+];
+
+  // shuffle answers function (mix correct and distractors)
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const vocabWordElem = document.getElementById("vocab-word");
+  const answersElem = document.getElementById("answers");
+  const farsiContextElem = document.getElementById("farsi-context");
+  const englishContextElem = document.getElementById("english-context");
+  const audioPlayer = document.getElementById("audio-player");
+  const backBtn = document.getElementById("back-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const progressText = document.getElementById("progress-text");
+  const revealBtn = document.getElementById("reveal-btn");
+
+  let currentChances = 0; // track chances per word
+  let answeredCorrectly = false;
+
+  function loadWord(index) {
+    const vocab = vocabData[index];
+    currentChances = 0;
+    answeredCorrectly = false;
+
+    vocabWordElem.textContent = vocab.word;
+
+    // Prepare answer options array
+    let options = [
+      { text: vocab.correct, isCorrect: true },
+      { text: vocab.distractors[0], isCorrect: false },
+      { text: vocab.distractors[1], isCorrect: false },
+    ];
+
+    options = shuffleArray(options);
+
+    // Render answer boxes
+    answersElem.innerHTML = "";
+    const colors = ["color-blue", "color-orange", "color-purple"];
+    options.forEach((option, idx) => {
+      const div = document.createElement("div");
+      div.className = `answer-box ${colors[idx]}`;
+      div.textContent = option.text;
+      div.style.justifyContent = "center";
+      div.dataset.isCorrect = option.isCorrect;
+      div.dataset.index = idx;
+
+      // Clear any previous feedback span
+      let feedbackSpan = document.createElement("span");
+      feedbackSpan.className = "feedback";
+      div.appendChild(feedbackSpan);
+
+      div.addEventListener("click", () => {
+        if (answeredCorrectly) return; // no further clicks after correct answer
+        if (div.classList.contains("disabled")) return; // ignore clicks on disabled answers
+
+        currentChances++;
+
+        if (option.isCorrect) {
+          // Correct answer clicked
+          div.querySelector(".feedback").textContent = "✅";
+          answeredCorrectly = true;
+          disableAllExcept(div);
+        } else {
+          // Wrong answer clicked
+          div.querySelector(".feedback").textContent = "❌";
+
+          if (currentChances >= 2) {
+            // Reveal correct answer after second wrong attempt
+            showCorrectAnswer();
+            disableAllExcept(null);
+          } else {
+            // Disable only this wrong choice so user can try again
+            div.classList.add("disabled");
+          }
+        }
+      });
+
+      answersElem.appendChild(div);
+    });
+
+    farsiContextElem.textContent = vocab.farsiContext;
+    farsiContextElem.classList.remove("context-clear");
+    englishContextElem.textContent = "";
+    revealBtn.disabled = false;
+
+    // Load audio
+    audioPlayer.src = vocab.audio;
+    audioPlayer.load();
+
+    // Update navigation buttons and progress
+    progressText.textContent = `Vocabulary ${index + 1} of ${totalWords}`;
+    backBtn.disabled = index === 0;
+    nextBtn.disabled = index === totalWords - 1;
+  }
+
+  function disableAllExcept(exceptDiv) {
+    const answerBoxes = answersElem.querySelectorAll(".answer-box");
+    answerBoxes.forEach(box => {
+      if (box !== exceptDiv) {
+        box.classList.add("disabled");
+      }
+    });
+  }
+
+  function showCorrectAnswer() {
+    const answerBoxes = answersElem.querySelectorAll(".answer-box");
+    answerBoxes.forEach(box => {
+      if (box.dataset.isCorrect === "true") {
+        box.querySelector(".feedback").textContent = "✅";
+      }
+    });
+  }
+
+  document.getElementById("reveal-btn").addEventListener("click", () => {
+    farsiContextElem.classList.add("context-clear");
+    englishContextElem.textContent = vocabData[currentIndex].englishContext;
+    document.getElementById("reveal-btn").disabled = true;
+  });
+
+  document.getElementById("back-btn").addEventListener("click", () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      loadWord(currentIndex);
+    }
+  });
+
+  document.getElementById("next-btn").addEventListener("click", () => {
+    if (currentIndex < totalWords - 1) {
+      currentIndex++;
+      loadWord(currentIndex);
+    }
+  });
+
+  // Initialize
+  loadWord(currentIndex);
+</script>
+
+</body>
+</html>
